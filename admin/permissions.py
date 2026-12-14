@@ -12,6 +12,7 @@ PERFIL_CAPS = {
     'profissional':  {'agenda': 'own',    'comissoes': 'own',  'financeiro': 'own'},
     'atendente':     {'agenda': 'all',    'comissoes': 'own',  'financeiro': 'none'},
     'recepcao':      {'agenda': 'all',    'comissoes': 'own',  'financeiro': 'full'},
+    'marketing':     {'agenda': 'own_ro', 'comissoes': 'none', 'financeiro': 'none'},
     'administrador': {'agenda': 'all',    'comissoes': 'all',  'financeiro': 'full'},
 }
 # financeiro: 'none' sem acesso · 'own' só comandas do próprio profissional (qualquer
@@ -66,12 +67,24 @@ def is_administrador():
 
 
 def tem_acesso_dashboard():
-    """Dashboard geral e tela de Leads — administrador, recepção e
-    atendente, que no dia a dia também precisam acompanhar leads e o
-    resumo financeiro (Contas a Pagar/Receber continuam fora, são
-    cadastros estratégicos à parte — ver _ADMIN_ONLY_ENDPOINTS em
-    admin/__init__.py)."""
+    """Dashboard geral — administrador, recepção e atendente, que no dia
+    a dia também precisam acompanhar o resumo financeiro (Contas a Pagar/
+    Receber continuam fora, são cadastros estratégicos à parte — ver
+    _ADMIN_ONLY_ENDPOINTS em admin/__init__.py)."""
     return current_perfil() in ('administrador', 'recepcao', 'atendente')
+
+
+def tem_acesso_leads():
+    """Tela de Leads — administrador, recepção e atendente (mesmo grupo
+    do Dashboard) e também marketing, que acompanha leads no dia a dia
+    mas não tem acesso ao Dashboard/Financeiro."""
+    return current_perfil() in ('administrador', 'recepcao', 'atendente', 'marketing')
+
+
+def tem_acesso_campanhas():
+    """Relatórios > Campanhas (métricas de anúncios do Meta Ads) —
+    administrador e marketing."""
+    return current_perfil() in ('administrador', 'marketing')
 
 
 def financeiro_pode_acessar(c=None):

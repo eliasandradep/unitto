@@ -119,7 +119,7 @@
           <svg class="snav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
         </a>
         <div class="snav-group-items">
-          {% if perm.dashboard %}
+          {% if perm.leads %}
           <a href="{{ url_for('admin.leads') }}"         class="snav-sub {% if 'lead' in ep %}active{% endif %}">Leads</a>
           {% endif %}
           <a href="{{ url_for('admin.clientes') }}"      class="snav-sub {% if 'cliente' in ep %}active{% endif %}">Listagem</a>
@@ -128,7 +128,7 @@
       </div>
 
       <!-- Relatórios -->
-      {% if perm.admin or perm.comissoes != 'none' %}
+      {% if perm.admin or perm.comissoes != 'none' or perm.campanhas %}
       <div class="snav-group {% if in_relatorios %}snav-active snav-group--open{% endif %}" id="grp-relat">
         <a href="javascript:void(0)" class="snav-group-btn" onclick="toggleGroup('grp-relat'); return false;" data-tooltip="Relatórios">
           <svg class="snav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -145,11 +145,11 @@
           {% if perm.comissoes != 'none' %}
           <a href="{{ url_for('admin.relatorio_comissoes') }}" class="snav-sub {% if ep == 'admin.relatorio_comissoes' %}active{% endif %}">Comissões</a>
           {% endif %}
-          {% if perm.admin %}
+          {% if perm.campanhas %}
           <a href="{{ url_for('admin.campanhas') }}" class="snav-sub {% if ep == 'admin.campanhas' %}active{% endif %}">Campanhas</a>
-          {% if empresa and empresa.tem_assistente_relatorios_ia() %}
-          <a href="{{ url_for('admin.relatorios_assistente') }}" class="snav-sub {% if ep == 'admin.relatorios_assistente' %}active{% endif %}">Assistente IA</a>
           {% endif %}
+          {% if perm.admin and empresa and empresa.tem_assistente_relatorios_ia() %}
+          <a href="{{ url_for('admin.relatorios_assistente') }}" class="snav-sub {% if ep == 'admin.relatorios_assistente' %}active{% endif %}">Assistente IA</a>
           {% endif %}
         </div>
       </div>

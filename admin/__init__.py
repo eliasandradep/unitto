@@ -56,19 +56,28 @@ _ADMIN_ONLY_ENDPOINTS = frozenset({
     'integracoes_meta_ads_conectar',
     'integracoes_meta_ads_sincronizar', 'integracoes_meta_ads_desconectar',
     'contatos_ignorados', 'contato_ignorado_remover',
-    'campanhas', 'atendimento_ia',
+    'atendimento_ia',
     'relatorios_assistente', 'relatorios_assistente_perguntar',
 })
 
-# Endpoints liberados pra administrador, recepção e atendente — ambos
-# também precisam acompanhar leads e o resumo financeiro no dia a dia (ver
+# Endpoints liberados pra administrador, recepção e atendente — todos
+# também precisam acompanhar o resumo financeiro no dia a dia (ver
 # tem_acesso_dashboard() em permissions.py).
-_ADMIN_OU_RECEPCAO_ENDPOINTS = frozenset({
+_DASHBOARD_ENDPOINTS = frozenset({
     'dashboard', 'dashboard_faturamento',
-    'leads', 'lead_new', 'lead_detail', 'lead_convert', 'lead_delete',
-    'lead_marcar_pessoal', 'lead_marcar_spam', 'lead_foto_serve',
     'financeiro',
 })
+
+# Tela de Leads — além de administrador/recepção/atendente, marketing
+# também acompanha leads (ver tem_acesso_leads() em permissions.py).
+_LEADS_ENDPOINTS = frozenset({
+    'leads', 'lead_new', 'lead_detail', 'lead_convert', 'lead_delete',
+    'lead_marcar_pessoal', 'lead_marcar_spam', 'lead_foto_serve',
+})
+
+# Relatórios > Campanhas (Meta Ads) — administrador e marketing (ver
+# tem_acesso_campanhas() em permissions.py).
+_CAMPANHAS_ENDPOINTS = frozenset({'campanhas'})
 
 # Endpoints liberados pra qualquer perfil com financeiro_scope() == 'full'
 # (hoje: administrador e recepção) — Contas a Pagar/Receber e Venda de
@@ -103,9 +112,17 @@ def _check_perfil_acesso():
         from .permissions import is_administrador
         if not is_administrador():
             abort(403)
-    elif view in _ADMIN_OU_RECEPCAO_ENDPOINTS:
+    elif view in _DASHBOARD_ENDPOINTS:
         from .permissions import tem_acesso_dashboard
         if not tem_acesso_dashboard():
+            abort(403)
+    elif view in _LEADS_ENDPOINTS:
+        from .permissions import tem_acesso_leads
+        if not tem_acesso_leads():
+            abort(403)
+    elif view in _CAMPANHAS_ENDPOINTS:
+        from .permissions import tem_acesso_campanhas
+        if not tem_acesso_campanhas():
             abort(403)
     elif view in _FINANCEIRO_FULL_ENDPOINTS:
         from .permissions import financeiro_scope
@@ -187,15 +204,18 @@ def _inject_empresa():
 
     from flask_login import current_user
     from .permissions import (agenda_scope, comissoes_scope, financeiro_scope, is_administrador,
-                               tem_acesso_catalogo, bloqueios_pode_gerenciar, tem_acesso_dashboard)
+                               tem_acesso_catalogo, bloqueios_pode_gerenciar, tem_acesso_dashboard,
+                               tem_acesso_leads, tem_acesso_campanhas)
     if current_user.is_authenticated:
         perm = {'agenda': agenda_scope(), 'comissoes': comissoes_scope(),
                 'financeiro': financeiro_scope(), 'admin': is_administrador(),
                 'catalogo': tem_acesso_catalogo(), 'bloqueios': bloqueios_pode_gerenciar(),
-                'dashboard': tem_acesso_dashboard()}
+                'dashboard': tem_acesso_dashboard(), 'leads': tem_acesso_leads(),
+                'campanhas': tem_acesso_campanhas()}
     else:
         perm = {'agenda': 'own_ro', 'comissoes': 'none', 'financeiro': 'none', 'admin': False,
-                'catalogo': False, 'bloqueios': False, 'dashboard': False}
+                'catalogo': False, 'bloqueios': False, 'dashboard': False, 'leads': False,
+                'campanhas': False}
 
     # Central de Ajuda (ver admin/ajuda.py) — disponível em TODA tela do
     # admin, não só nas de /admin/ajuda: o botão "?" da topbar e os links

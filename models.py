@@ -52,6 +52,7 @@ PERFIL_ACESSO = [
     ('profissional', 'Profissional',  'Agenda própria, comissões e acesso limitado'),
     ('atendente',    'Atendente',     'Visualiza todos os agendamentos'),
     ('recepcao',     'Recepção',      'Todos os agendamentos e financeiro limitado'),
+    ('marketing',    'Marketing',     'Acompanha leads, clientes e campanhas de marketing'),
     ('administrador','Administrador', 'Acesso completo ao sistema'),
 ]
 
