@@ -1873,13 +1873,17 @@ def _save_profissional(p):
     if desired_ativo and not p.ativo and _limite_profissionais_atingido(excluir_id=p.id):
         flash(_msg_limite_profissionais(), 'error')
         return False
+    telefone = request.form.get('telefone', '').strip()
+    if len(telefone) > 20:
+        flash('Telefone muito longo (máximo 20 caracteres).', 'error')
+        return False
     cat_ids = request.form.getlist('categorias')
     cats    = [db.session.get(Categoria, int(cid)) for cid in cat_ids if cid]
     cats    = [c for c in cats if c]
     p.nome              = nome
     p.cargo             = request.form.get('cargo', '').strip()    or None
     p.email             = request.form.get('email', '').strip()    or None
-    p.telefone          = request.form.get('telefone', '').strip() or None
+    p.telefone          = telefone or None
     p.obs               = request.form.get('obs', '').strip()      or None
     p.perfil_acesso     = request.form.get('perfil_acesso', 'profissional')
     p.agendamento_online  = bool(request.form.get('agendamento_online'))
