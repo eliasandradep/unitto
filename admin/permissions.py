@@ -67,10 +67,11 @@ def is_administrador():
 
 
 def tem_acesso_dashboard():
-    """Dashboard geral — administrador, recepção e atendente, que no dia
-    a dia também precisam acompanhar o resumo financeiro (Contas a Pagar/
+    """Resumo financeiro (gráfico de faturamento do Dashboard + tela
+    Financeiro) — administrador, recepção e atendente (Contas a Pagar/
     Receber continuam fora, são cadastros estratégicos à parte — ver
-    _ADMIN_ONLY_ENDPOINTS em admin/__init__.py)."""
+    _ADMIN_ONLY_ENDPOINTS em admin/__init__.py). O Dashboard em si (painel
+    de Leads) usa tem_acesso_leads(), que também libera marketing."""
     return current_perfil() in ('administrador', 'recepcao', 'atendente')
 
 

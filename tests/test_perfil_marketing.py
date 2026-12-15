@@ -1,7 +1,8 @@
 """Perfil 'marketing' (Profissional.perfil_acesso='marketing') — só enxerga
-telas relacionadas a marketing: Leads, Clientes (Listagem + Aniversários)
-e Relatórios > Campanhas. Sem acesso a Dashboard, Financeiro, Catálogo,
-Configurar ou Usuários."""
+telas relacionadas a marketing: Dashboard (painel de Leads), Leads,
+Clientes (Listagem + Aniversários) e Relatórios > Campanhas. Sem acesso ao
+resumo financeiro (gráfico de faturamento do Dashboard, tela Financeiro),
+Catálogo, Configurar ou Usuários."""
 from models import db, User, Profissional
 from tests.conftest import make_empresa
 
@@ -40,17 +41,24 @@ def test_marketing_acessa_leads_clientes_aniversariantes_e_campanhas(client):
     empresa = make_empresa()
     _login_marketing(client, empresa)
 
-    for url in ('/admin/leads', '/admin/clientes', '/admin/clientes/aniversariantes',
+    for url in ('/admin/dashboard', '/admin/leads', '/admin/clientes', '/admin/clientes/aniversariantes',
                 '/admin/campanhas'):
         resp = client.get(url)
         assert resp.status_code == 200, f'{url} deveria ser 200 pro marketing, veio {resp.status_code}'
 
 
-def test_marketing_nao_acessa_dashboard_nem_financeiro(client):
+def test_marketing_nao_acessa_resumo_financeiro(client):
+    """Dashboard (painel de Leads) é liberado, mas o gráfico de faturamento
+    embutido nele continua escondido (perm.financeiro == 'none'), e as
+    rotas financeiras em si continuam bloqueadas."""
     empresa = make_empresa()
     _login_marketing(client, empresa)
 
-    for url in ('/admin/dashboard', '/admin/financeiro/comandas'):
+    resp = client.get('/admin/dashboard')
+    assert resp.status_code == 200
+    assert 'chartFaturamentoDash' not in resp.data.decode('utf-8')
+
+    for url in ('/admin/dashboard/faturamento', '/admin/financeiro', '/admin/financeiro/comandas'):
         resp = client.get(url)
         assert resp.status_code == 403, f'{url} deveria ser 403 pro marketing, veio {resp.status_code}'
 
@@ -64,16 +72,16 @@ def test_marketing_nao_acessa_catalogo(client):
         assert resp.status_code == 403, f'{url} deveria ser 403 pro marketing, veio {resp.status_code}'
 
 
-def test_marketing_ve_no_menu_so_leads_clientes_e_campanhas(client):
+def test_marketing_ve_no_menu_dashboard_leads_clientes_e_campanhas(client):
     empresa = make_empresa()
     _login_marketing(client, empresa)
 
     html = client.get('/admin/leads').data.decode('utf-8')
+    assert 'href="/admin/dashboard"' in html
     assert 'href="/admin/leads"' in html
     assert 'href="/admin/clientes"' in html
     assert 'href="/admin/clientes/aniversariantes"' in html
     assert 'href="/admin/campanhas"' in html
-    assert 'href="/admin/dashboard"' not in html
     assert 'href="/admin/configuracoes"' not in html
     assert 'href="/admin/users"' not in html
 

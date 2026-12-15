@@ -60,17 +60,22 @@ _ADMIN_ONLY_ENDPOINTS = frozenset({
     'relatorios_assistente', 'relatorios_assistente_perguntar',
 })
 
-# Endpoints liberados pra administrador, recepção e atendente — todos
-# também precisam acompanhar o resumo financeiro no dia a dia (ver
-# tem_acesso_dashboard() em permissions.py).
+# Resumo financeiro (gráfico de faturamento do Dashboard + Financeiro) —
+# só administrador, recepção e atendente (ver tem_acesso_dashboard() em
+# permissions.py). O Dashboard em si (contadores de Leads) não entra mais
+# aqui, ver _LEADS_ENDPOINTS logo abaixo.
 _DASHBOARD_ENDPOINTS = frozenset({
-    'dashboard', 'dashboard_faturamento',
+    'dashboard_faturamento',
     'financeiro',
 })
 
-# Tela de Leads — além de administrador/recepção/atendente, marketing
-# também acompanha leads (ver tem_acesso_leads() em permissions.py).
+# Dashboard (na prática, um painel de Leads — contadores por status, leads
+# recentes, indicadores de funil) e tela de Leads — administrador, recepção,
+# atendente e marketing (ver tem_acesso_leads() em permissions.py). O
+# gráfico de faturamento embutido no Dashboard tem seu próprio gate no
+# template (perm.financeiro == 'full'), então marketing não vê receita ali.
 _LEADS_ENDPOINTS = frozenset({
+    'dashboard',
     'leads', 'lead_new', 'lead_detail', 'lead_convert', 'lead_delete',
     'lead_marcar_pessoal', 'lead_marcar_spam', 'lead_foto_serve',
 })
@@ -210,7 +215,7 @@ def _inject_empresa():
         perm = {'agenda': agenda_scope(), 'comissoes': comissoes_scope(),
                 'financeiro': financeiro_scope(), 'admin': is_administrador(),
                 'catalogo': tem_acesso_catalogo(), 'bloqueios': bloqueios_pode_gerenciar(),
-                'dashboard': tem_acesso_dashboard(), 'leads': tem_acesso_leads(),
+                'dashboard': tem_acesso_leads(), 'leads': tem_acesso_leads(),
                 'campanhas': tem_acesso_campanhas()}
     else:
         perm = {'agenda': 'own_ro', 'comissoes': 'none', 'financeiro': 'none', 'admin': False,
