@@ -1,0 +1,52 @@
+{% extends 'admin/base.html' %}
+{% block title %}Conta a Pagar{% endblock %}
+{% block page_title %}Financeiro / Contas a Pagar / Detalhe{% endblock %}
+
+{% block content %}
+
+<div class="card" style="padding:1.5rem;max-width:640px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:1.2rem">
+    <h3 style="margin:0;font-size:1.1rem;font-weight:600">{{ cp.descricao }}</h3>
+    {% if cp.status == 'pago' %}
+      <span class="badge badge-success">Pago</span>
+    {% elif cp.status == 'cancelado' %}
+      <span class="badge" style="background:#95a5a6;color:#fff">Cancelado</span>
+    {% else %}
+      <span class="badge badge-warning">Pendente</span>
+    {% endif %}
+  </div>
+
+  <dl style="display:grid;grid-template-columns:160px 1fr;row-gap:.7rem;column-gap:.8rem;font-size:.9rem;margin:0">
+    <dt style="color:var(--text-muted)">Valor</dt>
+    <dd style="margin:0">R$ {{ '%.2f'|format(cp.valor)|replace('.', ',') }}</dd>
+
+    <dt style="color:var(--text-muted)">Vencimento</dt>
+    <dd style="margin:0">{{ cp.vencimento.strftime('%d/%m/%Y') }}</dd>
+
+    <dt style="color:var(--text-muted)">Categoria</dt>
+    <dd style="margin:0">{{ cp.categoria_financeira.nome if cp.categoria_financeira else (cp.categoria or '—') }}</dd>
+
+    {% if cp.unidade %}
+    <dt style="color:var(--text-muted)">Unidade</dt>
+    <dd style="margin:0">{{ cp.unidade.label() }}</dd>
+    {% endif %}
+
+    <dt style="color:var(--text-muted)">Fornecedor</dt>
+    <dd style="margin:0">{{ cp.fornecedor or '—' }}</dd>
+
+    <dt style="color:var(--text-muted)">Pago em</dt>
+    <dd style="margin:0">{{ cp.data_pagamento.strftime('%d/%m/%Y') if cp.data_pagamento else '—' }}</dd>
+
+    <dt style="color:var(--text-muted)">Forma de pagamento</dt>
+    <dd style="margin:0">{{ forma_label or '—' }}</dd>
+
+    <dt style="color:var(--text-muted)">Observações</dt>
+    <dd style="margin:0;white-space:pre-wrap">{{ cp.observacoes or '—' }}</dd>
+  </dl>
+
+  <div style="margin-top:1.5rem">
+    <a href="javascript:history.back()" class="btn-secondary">Voltar</a>
+  </div>
+</div>
+
+{% endblock %}

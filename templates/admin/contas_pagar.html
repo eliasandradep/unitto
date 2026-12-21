@@ -134,7 +134,7 @@
     <tbody>
       {% for cp in contas %}
       <tr {% if cp.status == 'pendente' and cp.vencimento.isoformat() < hoje %}style="background:rgba(231,76,60,.06)"{% endif %}>
-        <td>{{ cp.descricao }}</td>
+        <td><a href="{{ url_for('admin.conta_pagar_detalhe', conta_id=cp.id) }}" style="color:inherit">{{ cp.descricao }}</a></td>
         <td>{{ cp.categoria_financeira.nome if cp.categoria_financeira else (cp.categoria or '—') }}</td>
         {% if unidades_list|length > 1 %}<td>{{ cp.unidade.label() if cp.unidade else '—' }}</td>{% endif %}
         <td>
@@ -156,13 +156,16 @@
         <td>{{ cp.data_pagamento.strftime('%d/%m/%Y') if cp.data_pagamento else '—' }}</td>
         <td>
           <div style="display:flex;gap:.4rem">
+            <a href="{{ url_for('admin.conta_pagar_detalhe', conta_id=cp.id) }}" class="btn-icon btn-icon--view" title="Ver detalhes">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </a>
             {% if cp.status == 'pendente' %}
             <button type="button" class="btn-primary" style="padding:.25rem .7rem;font-size:.8rem"
               onclick="abrirBaixa({{ cp.id }}, '{{ cp.descricao|e }}', '{{ '%.2f'|format(cp.valor)|replace('.', ',') }}')">
               Dar Baixa
             </button>
             {% endif %}
-            <button type="button" class="btn-secondary" style="padding:.25rem .7rem;font-size:.8rem"
+            <button type="button" class="btn-icon btn-icon--edit" title="Editar"
               data-id="{{ cp.id }}" data-descricao="{{ cp.descricao|e }}"
               data-valor="{{ '%.2f'|format(cp.valor)|replace('.', ',') }}"
               data-vencimento="{{ cp.vencimento.isoformat() }}"
@@ -170,12 +173,20 @@
               data-fornecedor="{{ cp.fornecedor|e if cp.fornecedor else '' }}"
               data-observacoes="{{ cp.observacoes|e if cp.observacoes else '' }}"
               onclick="abrirEditar(this.dataset)">
-              Editar
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             </button>
             {% if perm.admin %}
             <form method="POST" action="{{ url_for('admin.conta_pagar_excluir', conta_id=cp.id) }}"
                   onsubmit="return confirm('Excluir esta conta?')">
-              <button type="submit" class="btn-danger" style="padding:.25rem .7rem;font-size:.8rem">Excluir</button>
+              <input type="hidden" name="status" value="{{ status_f }}" />
+              <input type="hidden" name="dt_ini" value="{{ dt_ini }}" />
+              <input type="hidden" name="dt_fim" value="{{ dt_fim }}" />
+              {% if unidades_list|length > 1 %}<input type="hidden" name="unidade" value="{{ unidade_f }}" />{% endif %}
+              <input type="hidden" name="per_page" value="{{ per_page }}" />
+              <input type="hidden" name="page" value="{{ pagination.page }}" />
+              <button type="submit" class="btn-icon btn-icon--danger" title="Excluir">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              </button>
             </form>
             {% endif %}
           </div>
@@ -264,6 +275,12 @@
             style="position:absolute;top:.8rem;right:.8rem;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text-muted)">✕</button>
     <h3 style="margin:0 0 1.2rem;font-size:1rem;font-weight:600">Editar Conta a Pagar</h3>
     <form id="formEditarConta" method="POST">
+      <input type="hidden" name="status" value="{{ status_f }}" />
+      <input type="hidden" name="dt_ini" value="{{ dt_ini }}" />
+      <input type="hidden" name="dt_fim" value="{{ dt_fim }}" />
+      {% if unidades_list|length > 1 %}<input type="hidden" name="unidade" value="{{ unidade_f }}" />{% endif %}
+      <input type="hidden" name="per_page" value="{{ per_page }}" />
+      <input type="hidden" name="page" value="{{ pagination.page }}" />
       <div class="form-group">
         <label>Descrição <span class="required">*</span></label>
         <input type="text" name="descricao" id="editDescricao" required placeholder="Ex: Aluguel, Material..." />
@@ -324,6 +341,12 @@
     <h3 style="margin:0 0 .4rem;font-size:1rem;font-weight:600">Registrar Pagamento</h3>
     <p id="baixaDesc" style="font-size:.85rem;color:var(--text-muted);margin:0 0 1rem"></p>
     <form id="formBaixa" method="POST">
+      <input type="hidden" name="status" value="{{ status_f }}" />
+      <input type="hidden" name="dt_ini" value="{{ dt_ini }}" />
+      <input type="hidden" name="dt_fim" value="{{ dt_fim }}" />
+      {% if unidades_list|length > 1 %}<input type="hidden" name="unidade" value="{{ unidade_f }}" />{% endif %}
+      <input type="hidden" name="per_page" value="{{ per_page }}" />
+      <input type="hidden" name="page" value="{{ pagination.page }}" />
       <div class="form-group">
         <label>Forma de Pagamento <span class="required">*</span></label>
         <select name="forma_pagamento" required>

@@ -4298,6 +4298,18 @@ def financeiro_categorias():
 _CONTAS_PER_PAGE_OPTIONS = [25, 50, 100, 200, 500]
 
 
+def _contas_pagar_redirect():
+    """Redireciona de volta pra listagem preservando os filtros/paginação que
+    o formulário de ação (editar/baixa/excluir) recebeu como campos ocultos —
+    sem isso, toda ação zerava o filtro que o usuário tinha aplicado."""
+    args = {}
+    for key in ('status', 'dt_ini', 'dt_fim', 'unidade', 'per_page', 'page'):
+        val = request.form.get(key, '').strip()
+        if val:
+            args[key] = val
+    return redirect(url_for('admin.contas_pagar', **args))
+
+
 def _contas_per_page_e_pagina():
     try:
         per_page = int(request.args.get('per_page', 50))
@@ -4412,7 +4424,15 @@ def conta_pagar_editar(conta_id):
         except Exception:
             db.session.rollback()
             flash('Dados inválidos.', 'error')
-    return redirect(url_for('admin.contas_pagar'))
+    return _contas_pagar_redirect()
+
+
+@admin_bp.route('/financeiro/contas-a-pagar/<int:conta_id>', methods=['GET'])
+@login_required
+def conta_pagar_detalhe(conta_id):
+    cp = tq(ContaPagar).filter_by(id=conta_id).first_or_404()
+    forma_label = dict(FORMA_PAGAMENTO).get(cp.forma_pagamento, cp.forma_pagamento)
+    return render_template('admin/conta_pagar_detalhe.html', cp=cp, forma_label=forma_label)
 
 
 @admin_bp.route('/financeiro/contas-a-pagar/<int:conta_id>/pagar', methods=['POST'])
@@ -4424,7 +4444,7 @@ def conta_pagar_baixa(conta_id):
     data_s  = request.form.get('data_pagamento', _date.today().isoformat()).strip()
     if not forma:
         flash('Selecione a forma de pagamento.', 'error')
-        return redirect(url_for('admin.contas_pagar'))
+        return _contas_pagar_redirect()
     try:
         cp.data_pagamento  = _date.fromisoformat(data_s)
     except ValueError:
@@ -4433,7 +4453,7 @@ def conta_pagar_baixa(conta_id):
     cp.forma_pagamento = forma
     db.session.commit()
     flash('Pagamento registrado.', 'success')
-    return redirect(url_for('admin.contas_pagar'))
+    return _contas_pagar_redirect()
 
 
 @admin_bp.route('/financeiro/contas-a-pagar/<int:conta_id>/excluir', methods=['POST'])
@@ -4443,7 +4463,7 @@ def conta_pagar_excluir(conta_id):
     db.session.delete(cp)
     db.session.commit()
     flash('Conta excluída.', 'success')
-    return redirect(url_for('admin.contas_pagar'))
+    return _contas_pagar_redirect()
 
 
 # ── Contas a Receber ──────────────────────────────────────────────────────────

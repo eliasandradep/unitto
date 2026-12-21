@@ -93,7 +93,7 @@ _CAMPANHAS_ENDPOINTS = frozenset({'campanhas'})
 # recepção já tem (Serviços, Produtos etc). Excluir uma conta a pagar/
 # receber continua só pra administrador, em _ADMIN_ONLY_ENDPOINTS.
 _FINANCEIRO_FULL_ENDPOINTS = frozenset({
-    'contas_pagar', 'conta_pagar_baixa', 'conta_pagar_editar',
+    'contas_pagar', 'conta_pagar_baixa', 'conta_pagar_editar', 'conta_pagar_detalhe',
     'contas_receber', 'conta_receber_baixa', 'conta_receber_editar',
     'vendas_pacote', 'venda_pacote_nova', 'venda_pacote_detalhe',
     'venda_pacote_usar_sessao', 'venda_pacote_cancelar',
