@@ -1896,7 +1896,22 @@ function openActsModal(ev) {
   _actEv = ev;
 
   // Painel 1
-  document.getElementById('actClienteNome').textContent = ev.nome_cliente;
+  var actClienteNomeEl = document.getElementById('actClienteNome');
+  actClienteNomeEl.innerHTML = '';
+  if (ev.cliente_id) {
+    var actClienteLink = document.createElement('a');
+    actClienteLink.href = '/admin/clientes/' + ev.cliente_id;
+    actClienteLink.target = '_blank';
+    actClienteLink.title = 'Abrir cadastro da cliente';
+    actClienteLink.style.color = 'inherit';
+    actClienteLink.style.textDecoration = 'none';
+    actClienteLink.onmouseover = function() { this.style.textDecoration = 'underline'; };
+    actClienteLink.onmouseout  = function() { this.style.textDecoration = 'none'; };
+    actClienteLink.textContent = ev.nome_cliente;
+    actClienteNomeEl.appendChild(actClienteLink);
+  } else {
+    actClienteNomeEl.textContent = ev.nome_cliente;
+  }
   document.getElementById('actServico').textContent     = ev.servico_nome || '';
   document.getElementById('actAbrirCmdLabel').textContent = ev.comanda_id ? 'Editar Comanda' : 'Abrir Comanda';
   document.getElementById('actHora').textContent        = ev.hora_inicio + ' – ' + ev.hora_fim;
