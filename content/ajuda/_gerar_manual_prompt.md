@@ -139,12 +139,12 @@ pra calibrar o estilo).
 
 ---
 
-## ALVO DESTE MANUAL (preencha antes de colar)
+## ALVO DESTE MANUAL (Comandas)
 
-- **Funcionalidade:** \<nome da tela/fluxo, ex.: "Comandas — abrir, lançar itens e fechar"\>
-- **Slug:** \<kebab-case, ex.: "comandas"\>
-- **Módulo:** \<um dos válidos acima, ex.: "financeiro"\>
-- **Ordem sugerida:** \<número, ex.: 20\>
-- **Tela(s)/URL(s) envolvida(s):** \<ex.: "/admin/financeiro/comandas", "/admin/financeiro/comandas/nova"\>
-- **O que cobrir:** \<lista do que deve virar passo a passo — ex.: "1) abrir listagem e filtrar; 2) criar nova comanda; 3) lançar serviço e produto; 4) aplicar desconto; 5) fechar e faturar; 6) reabrir uma comanda fechada (se houver essa opção)"\>
-- **Dado de demonstração a criar/usar:** \<ex.: "cliente 'Cliente Demonstração Comandas'"\>
+- **Funcionalidade:** Comandas — abrir, lançar itens e fechar
+- **Slug:** comandas
+- **Módulo:** financeiro
+- **Ordem sugerida:** 20
+- **Tela(s)/URL(s) envolvida(s):** /admin/financeiro/comandas, /admin/financeiro/comandas/nova
+- **O que cobrir:** 1) abrir a listagem e usar os filtros (status/cliente/data); 2) criar uma nova comanda pelo **+ Criar > Nova Venda / Comanda**; 3) lançar um serviço e um produto na comanda; 4) aplicar um desconto; 5) mudar o status pra Fechada e faturar (escolher forma de pagamento); 6) voltar à listagem e mostrar a comanda fechada com o total certo
+- **Dado de demonstração a criar/usar:** cliente "Cliente Demonstração Comandas"
